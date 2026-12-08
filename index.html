@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ангyyч (anguuch) — Монгол хэлний зөв бичих дүрмийн сургалт-тоглоом</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- ДЭЭД НАВИГАЦИЙН САМБАР -->
+    <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md text-white border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+                <!-- Лого ба Брэндийн нэр: Ангyyч -->
+                <div class="flex items-center gap-3 cursor-pointer select-none" onclick="navigateTo('map')">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-600 to-amber-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+                        <span class="font-extrabold text-lg tracking-tight text-white">А</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg sm:text-xl font-black tracking-tight bg-gradient-to-r from-white via-indigo-200 to-amber-300 bg-clip-text text-transparent">Ангyyч</span>
+                            <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">anguuch • 100 үе</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">2018 оны журамласан толь • Шалгуур хичээл • BolorDuran &amp; medle.mn &amp; econtent</p>
+                    </div>
+                </div>
+
+                <!-- Үндсэн цэс -->
+                <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0 max-w-full">
+                    <button type="button" id="nav-btn-map" onclick="navigateTo('map')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition flex items-center gap-1.5 shrink-0">
+                        <span>🗺️</span>
+                        <span>100 Үеийн Газрын Зураг</span>
+                    </button>
+                    <button type="button" id="nav-btn-lessons" onclick="navigateTo('lessons')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-1.5 shrink-0">
+                        <span>📘</span>
+                        <span>Шалгуур хичээлүүд</span>
+                    </button>
+                    <button type="button" id="nav-btn-notebook" onclick="navigateTo('notebook')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-1.5 shrink-0">
+                        <span>📒</span>
+                        <span>Алдааны дэвтэр</span>
+                        <span id="nav-mistake-count" class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">0</span>
+                    </button>
+                </nav>
+
+                <!-- Хэрэглэгчийн бүртгэл / Нэвтрэх товч -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="user-session-badge" onclick="openAuthModal('login')" class="cursor-pointer flex items-center gap-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl transition">
+                        <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold text-xs" id="user-avatar-letter">З</div>
+                        <div class="text-left leading-tight">
+                            <div id="user-display-name" class="text-xs font-bold text-white">Зочин горим</div>
+                            <div id="user-progress-mini" class="text-[10px] text-amber-300 font-mono">1-р үе • 0 ★</div>
+                        </div>
+                    </button>
+                    <button type="button" id="logout-btn" onclick="logoutCurrentUser()" class="hidden px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-rose-300 hover:bg-slate-800 transition" title="Гарах">
+                        Гарах
+                    </button>
+                </div>
+            </div>
+
+            <!-- 100 ҮЕИЙН НИЙТ ЯВЦЫН МӨР -->
+            <div class="pb-2.5 flex items-center gap-3">
+                <span class="text-[11px] font-mono text-slate-400 shrink-0">Нийт ахиц:</span>
+                <div class="flex-grow h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="global-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-400 transition-all duration-500" style="width: 1%"></div>
+                </div>
+                <span id="global-progress-text" class="text-[11px] font-mono font-bold text-indigo-300 shrink-0">Үе 1 / 100</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- МЭДЭГДЛИЙН ТОАСТ -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- ҮНДСЭН АГУУЛГА -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
+
+        <!-- ХЭРЭГЛЭГЧИЙН ТОВЧ МЭДЭЭЛЭЛ БА ХУРДАН ҮЙЛДЛИЙН САМБАР -->
+        <section class="mb-6 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Идэвхтэй суралцагч</div>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <span id="hero-user-name" class="text-base sm:text-lg font-extrabold text-slate-900">Зочин суралцагч</span>
+                        <span id="hero-user-class" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Бүртгэлгүй</span>
+                    </div>
+                </div>
+                <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Одоогийн үе</div>
+                    <div id="hero-current-level" class="text-base sm:text-lg font-extrabold text-indigo-700 font-mono">1-р үе</div>
+                </div>
+                <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Нийт од ба оноо</div>
+                    <div class="text-base sm:text-lg font-extrabold text-amber-600 font-mono">
+                        <span id="hero-total-stars">0</span> ★ <span class="text-xs text-slate-500 font-sans font-semibold">• <span id="hero-total-points">0</span> оноо</span>
+                    </div>
+                </div>
+                <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Дууссан үе</div>
+                    <div id="hero-completed-count" class="text-base sm:text-lg font-extrabold text-emerald-700 font-mono">0 / 100</div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openAuthModal('login')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                    🔑 Нэвтрэх / Бүртгүүлэх
+                </button>
+                <button type="button" onclick="continueCurrentLevel()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md shadow-indigo-500/20 transition flex items-center gap-2">
+                    <span>▶</span>
+                    <span id="btn-continue-label">1-р үеийг эхлүүлэх</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 1. 100 ҮЕИЙН ГАЗРЫН ЗУРАГ (10 БҮЛЭГ • БҮЛЭГ БҮР 10 ҮЕ)   -->
+        <!-- ========================================================= -->
+        <section id="view-map" class="fade-in space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">100 Үеийн Зөв Бичих Дүрмийн Аялал</h1>
+                        <p class="text-xs sm:text-sm text-slate-500">10 бүлэг (бүлэг бүр 10 үе). Зэргэлдээ хоёр үе хэзээ ч ижил даалгаврын хэлбэртэй байхгүй.</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">✓ Давсан</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">🔓 Нээлттэй</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 font-semibold border border-slate-200">🔒 Түгжээтэй</span>
+                    </div>
+                </div>
+
+                <div id="chapter-tabs" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2"></div>
+            </div>
+
+            <div id="chapter-banner" class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span id="chapter-badge" class="inline-block px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 mb-2">1-Р БҮЛЭГ • 1–10-Р ҮЕ</span>
+                    <h2 id="chapter-title" class="text-xl sm:text-2xl font-extrabold">Эгшиг, урт эгшиг ба эгшиг зохицох ёс</h2>
+                    <p id="chapter-desc" class="text-xs sm:text-sm text-slate-300 mt-1 max-w-3xl"></p>
+                </div>
+                <button type="button" id="chapter-lesson-btn" onclick="openRuleLessonForChapter(activeChapterIndex)" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition shrink-0 flex items-center gap-2">
+                    <span>📘</span>
+                    <span>Холбогдох шалгуур хичээл</span>
+                </button>
+            </div>
+
+            <div id="chapter-levels-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. ИДЭВХТЭЙ ТОГЛООМЫН ТАЙЗ (1–100 ҮЕ)                      -->
+        <!-- ========================================================= -->
+        <section id="view-game" class="hidden fade-in space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="navigateTo('map')" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition" title="Газрын зураг руу буцах">
+                        ←
+                    </button>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="game-level-pill" class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-extrabold bg-indigo-600 text-white">1-Р ҮЕ</span>
+                            <span id="game-mechanic-pill" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">Даалгаврын хэлбэр</span>
+                            <span id="game-difficulty-pill" class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 text-slate-600">Хүндрэл 1/10</span>
+                        </div>
+                        <h2 id="game-level-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Үеийн гарчиг</h2>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <div id="game-timer-box" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-mono text-sm font-extrabold">
+                        <span>⏱</span>
+                        <span id="game-timer-val">30с</span>
+                    </div>
+                    <button type="button" onclick="openRuleLessonForLevel(activeLevelNumber)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">
+                        📘 Дүрэм харах
+                    </button>
+                    <button type="button" onclick="openCheatSheetModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                        📖 Толийн лавлах
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-xs sm:text-sm text-indigo-950">
+                    <span class="font-extrabold uppercase text-[11px] tracking-wider text-indigo-700 mr-2">Дүрмийн чиглүүлэгч:</span>
+                    <span id="game-rule-focus"></span>
+                </div>
+                <div class="text-xs font-mono font-bold text-indigo-700 shrink-0" id="game-step-indicator">Даалгавар 1 / 1</div>
+            </div>
+
+            <div id="game-stage-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+                <div id="game-prompt-area" class="space-y-2">
+                    <div id="game-prompt-label" class="text-xs font-bold uppercase tracking-wider text-slate-400">Даалгаврын заавар</div>
+                    <h3 id="game-prompt-text" class="text-base sm:text-xl font-bold text-slate-900 leading-relaxed"></h3>
+                    <p id="game-context-note" class="text-xs sm:text-sm text-slate-500"></p>
+                </div>
+
+                <div id="game-interactive-body" class="space-y-4"></div>
+
+                <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-xs text-slate-500" id="game-helper-hint">Хариултаа сонгох эсвэл бичиж «Шалгах» товчийг дарна уу.</div>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" id="btn-check-answer" onclick="checkCurrentLevelAnswer()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
+                            ✓ Шалгах
+                        </button>
+                        <button type="button" id="btn-next-step" onclick="advanceGameStep()" class="hidden px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition">
+                            Дараагийн алхам →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="game-feedback-panel" class="hidden rounded-2xl border p-5 sm:p-6 space-y-3 fade-in">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <span id="feedback-icon" class="text-2xl">✅</span>
+                        <div>
+                            <h4 id="feedback-title" class="text-base sm:text-lg font-extrabold"></h4>
+                            <p id="feedback-subtitle" class="text-xs font-mono opacity-80"></p>
+                        </div>
+                    </div>
+                    <span id="feedback-badge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+                </div>
+                <p id="feedback-explanation" class="text-sm leading-relaxed"></p>
+                <div id="feedback-suggestion-box" class="hidden bg-white/80 rounded-xl p-3.5 border border-black/10 text-xs sm:text-sm">
+                    <span class="font-bold">BolorDuran санал болгох зөв хэлбэр:</span>
+                    <span id="feedback-suggestion-text" class="font-mono font-bold ml-1"></span>
+                </div>
+            </div>
+
+            <div id="game-level-complete-card" class="hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-xl space-y-5 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 mb-2">
+                            ҮЕИЙН ДҮГНЭЛТ
+                        </span>
+                        <h3 id="complete-heading" class="text-2xl sm:text-3xl font-extrabold">Баяр хүргэе! Үе амжилттай өндөрлөлөө</h3>
+                        <p id="complete-subtext" class="text-sm text-slate-300 mt-1"></p>
+                    </div>
+                    <div class="text-center bg-white/10 rounded-2xl px-6 py-4 border border-white/15 shrink-0">
+                        <div id="complete-stars" class="text-2xl tracking-wider text-amber-400">★★★</div>
+                        <div id="complete-score-line" class="text-sm font-mono font-bold text-white mt-1">100 оноо</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+                    <button type="button" onclick="startLevel(activeLevelNumber)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold transition">
+                        ↻ Энэ үеийг дахин ажиллах
+                    </button>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="navigateTo('map')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition">
+                            🗺️ Газрын зураг
+                        </button>
+                        <button type="button" id="btn-go-next-level" onclick="goToNextLevel()" class="px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg transition">
+                            Дараагийн үе рүү шилжих →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. ШАЛГУУР ХИЧЭЭЛҮҮД (4 ҮНДСЭН МОДУЛЬ + МИНИ СОРИЛ)       -->
+        <!-- ========================================================= -->
+        <section id="view-lessons" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <div>
+                    <span class="text-xs font-mono font-bold uppercase px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        medle.mn • econtent • BolorDuran арга зүй
+                    </span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">Шалгуур хичээлүүд (Оношилгоо ба Дүрмийн цөм)</h1>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl">
+                        2018 оны журамласан толийн үндсэн дүрмүүдийг богино тайлбар, жишээ болон шуурхай оношилгооны мини-сорилтойгоор судалж, 1, 20, 40, 60, 80, 100-р зангилаа үеүдэд бэлтгэнэ.
+                    </p>
+                </div>
+
+                <div id="lesson-tabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-5"></div>
+            </div>
+
+            <div id="active-lesson-container" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. МИНИЙ АЛДААНЫ ДЭВТЭР                                     -->
+        <!-- ========================================================= -->
+        <section id="view-notebook" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">📒 Миний Алдааны Дэвтэр</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                        Тоглоомын явцад эндсэн үг, дүрмийн тайлбар болон зөв хэлбэр энд автоматаар хадгалагдана.
+                    </p>
+                </div>
+                <button type="button" onclick="clearMistakesList()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition self-start sm:self-auto">
+                    🗑 Жагсаалт цэвэрлэх
+                </button>
+            </div>
+
+            <div id="notebook-items-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛ 1: БҮРТГҮҮЛЭХ / НЭВТРЭХ ЦОНХ                         -->
+    <!-- ========================================================= -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-mono text-indigo-300 font-bold uppercase">Ангyyч • Хэрэглэгчийн бүртгэл</div>
+                    <h3 class="text-xl font-extrabold mt-0.5">Явцаа хадгалж үргэлжлүүлэх</h3>
+                </div>
+                <button type="button" onclick="closeAuthModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+                    <button type="button" id="auth-mode-login" onclick="setAuthModalMode('login')" class="py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
+                        Нэвтрэх
+                    </button>
+                    <button type="button" id="auth-mode-register" onclick="setAuthModalMode('register')" class="py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+                        Шинээр бүртгүүлэх
+                    </button>
+                </div>
+
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Нэвтрэх нэр эсвэл Сурагчийн код *</label>
+                        <input id="auth-username" type="text" required placeholder="Жишээ: batbold_9a эсвэл 202601" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+
+                    <div id="auth-fullname-field" class="hidden">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Овог, нэр (эсвэл дуудлага нэр)</label>
+                        <input id="auth-fullname" type="text" placeholder="Жишээ: Д.Тэмүүлэн" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+
+                    <div id="auth-grade-field" class="hidden">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Анги / Бүлэг (Сонголтоор)</label>
+                        <input id="auth-grade" type="text" placeholder="Жишээ: 9А анги" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">PIN код эсвэл Нууц үг *</label>
+                        <input id="auth-pin" type="password" required placeholder="3 ба түүнээс дээш тэмдэгт" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono">
+                    </div>
+
+                    <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition">
+                        Нэвтрэх
+                    </button>
+                </form>
+
+                <div class="pt-3 border-t border-slate-100">
+                    <button type="button" onclick="loginDemoAccount()" class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs transition">
+                        ⚡ Шуурхай жишиг бүртгэлээр нэвтрэх (27-р үеийн явцтай демо)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛ 2: ЗАНГИЛАА ҮЕИЙН ШАЛГУУР ХИЧЭЭЛИЙН МЭДЭГДЭЛ         -->
+    <!-- ========================================================= -->
+    <div id="checkpoint-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-700 text-white p-6">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-white/20">ЗАНГИЛАА ҮЕИЙН ШАЛГУУР ХИЧЭЭЛ</span>
+                <h3 id="checkpoint-modal-title" class="text-xl font-extrabold mt-2"></h3>
+                <p id="checkpoint-modal-desc" class="text-xs sm:text-sm text-indigo-100 mt-1"></p>
+            </div>
+            <div class="p-6 space-y-4">
+                <div id="checkpoint-key-points" class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200"></div>
+                <div class="flex flex-wrap justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="openFullLessonFromCheckpoint()" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-xs sm:text-sm transition">
+                        📘 Дэлгэрэнгүй шалгуур хичээл үзэх
+                    </button>
+                    <button type="button" onclick="dismissCheckpointAndPlay()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition">
+                        ▶ Шууд үеийг эхлүүлэх
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛ 3: 2018 ОНЫ ЖУРАМЛАСАН ТОЛИЙН ТҮРГЭН ЛАВЛАХ        -->
+    <!-- ========================================================= -->
+    <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-extrabold text-base sm:text-lg">📖 ХБҮЗ (2018) Зөв бичих дүрмийн түргэн лавлах</h3>
+                <button type="button" onclick="closeCheatSheetModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+            </div>
+            <div class="p-6 overflow-y-auto custom-scroll space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                    <div class="font-bold text-indigo-950 mb-1">1. Эгшиг зохицох ба балархай эгшиг</div>
+                    <p>Эр, эм үгийн эгшиг зохицлыг баримтална. Үгийн дунд бичигдсэн балархай эгшиг зарим нөхцөл залгахад гээгдэх ба зарим тохиолдолд хадгалагдана.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                    <div class="font-bold text-emerald-950 mb-1">2. Зөөлний тэмдэг (ь) ба «я, ё»-ын өмнөх зааг</div>
+                    <p>Ялгах болон зөөлрүүлэх үүрэгтэй. <em>гавьяа, харьяа, сүрьеэ, товьёг</em> зэрэг үгэнд «я, ё»-ын өмнө <strong>ь</strong> бичигдэх бол <em>биелгээ, барилга</em> зэрэг үгийн бүтцийг харгалзана.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+                    <div class="font-bold text-amber-950 mb-1">3. Утга ялгах үгс ба «-н»-ий үүрэг</div>
+                    <p><em>билиг</em> (оюун ухаан) / <em>бэлгэ</em> (бэлгэдэл, ёс) / <em>бэлэг</em> (хүндэтгэлийн зүйл); <em>гариг</em>; <em>авлига</em> / <em>авлага</em> зэргийг утгаар нь ялгана. Мөн <em>гурав дахь</em> зэрэгт зай авч бичнэ.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200">
+                    <div class="font-bold text-purple-950 mb-1">4. Гадаад үг ба журамласан хэлбэр</div>
+                    <p>Гадаад үгийн эцсийн давхар гийгүүлэгчийг (<em>масс, босс, комисс, грамм, программ</em>) журамласан толийн дагуу бичнэ.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 10 БҮЛЭГ (БҮЛЭГ БҮР 10 ҮЕ = НИЙТ 100 ҮЕ)
+        // =========================================================================
+        const CHAPTERS = [
+            { index: 0, range: "1–10-р үе", title: "Эгшиг, урт эгшиг ба эгшиг зохицох ёс", lessonId: 0, desc: "Эр, эм эгшгийн зохицол, урт/богино эгшиг, балархай эгшгийн гээгдэх ба хадгалагдах үндсэн зарчмууд." },
+            { index: 1, range: "11–20-р үе", title: "Гийгүүлэгчийн үүрэг ба зөөлний тэмдэг", lessonId: 1, desc: "Зөөлний тэмдэг (ь), 'я, ё'-ын өмнөх зааг, дараалсан гийгүүлэгч ба BolorDuran алдаа оношилгоо." },
+            { index: 2, range: "21–30-р үе", title: "Үгийн бүтэц — Язгуур, үндэс ба дагавар", lessonId: 2, desc: "-гана/-гөнө, -жигна/-чигна, -аахай, -хуун/-хуй, урагш шилжсэн 'и' болон -лиг дагаврын зөв бичлэг." },
+            { index: 3, range: "31–40-р үе", title: "Нэр ба үйл үгийн хувилал, тийн ялгал", lessonId: 2, desc: "Нэр үгийн '-н', 'дахь/дэх' салгах тохиолдол, олон тоо ба үйл үгийн хувилын нарийн ялгаа." },
+            { index: 4, range: "41–50-р үе", title: "Утга ялгах үгс ба олон дуудлагат хэлбэр", lessonId: 1, desc: "билиг/бэлгэ/бэлэг, гараг/гариг, авлига/авлага болон олон дуудлагат үгийн утга-бичлэгийн холбоо." },
+            { index: 5, range: "51–60-р үе", title: "Гадаад үг, нэршил ба орчуулга/монголчлол", lessonId: 3, desc: "Эцсийн давхар гийгүүлэгч, '-ия' зохицуулга, гадаад үгийн хувилал болон газар усны нэршил." },
+            { index: 6, range: "61–70-р үе", title: "Алдаа оношлох ба засварлах ур чадвар", lessonId: 3, desc: "BolorDuran болон medle.mn зарчмаар өгүүлбэр, бичвэр дэх алдааг илрүүлж, тайлбарлах." },
+            { index: 7, range: "71–80-р үе", title: "Өгүүлбэр ба догол мөрийн бүтцийн засвар", lessonId: 2, desc: "Найруулга ба зөв бичих дүрмийн уялдаа, үг угсрах болон бүтцийн алдааг засах даалгаврууд." },
+            { index: 8, range: "81–90-р үе", title: "Дээд түвшин — Уламжлал ба нарийн ялгаа", lessonId: 0, desc: "Түүхэн уламжлал ба журамласан толийн ялгаа, хоёрдмол хувиллын сонголт ба олимпиадын сорил." },
+            { index: 9, range: "91–100-р үе", title: "Мастер түвшин — Их аваргын сорил", lessonId: 3, desc: "Бүх сэдвийг хамарсан нийлмэл даалгаврууд, үнэн/худал дүрмийн шүүгч ба 100-р үеийн оргил сорил." }
+        ];
+
+        // =========================================================================
+        // 2. 4 ШАЛГУУР ХИЧЭЭЛ (medle.mn • econtent • BolorDuran)
+        // =========================================================================
+        const RULE_LESSONS = [
+            {
+                id: 0,
+                badge: "Шалгуур хичээл #1",
+                title: "Эгшиг, урт эгшиг ба эгшиг зохицох ёс",
+                subtitle: "medle.mn бүтэц задаргаа + econtent ялгаа таниулах арга зүй",
+                points: [
+                    "Эр үгэнд эр эгшиг (а, о, у), эм үгэнд эм эгшиг (э, ө, ү) дагаж, 'и' нь аль алинд зохицдог.",
+                    "Урт ба богино эгшгийг зөв бичих нь үгийн утга, хэлбэрийг ялгахад чухал.",
+                    "Үгийн дунд орох балархай эгшиг нөхцөл залгахад гээгдэх эсвэл хадгалагдах зүй тогтолтой."
+                ],
+                examples: [
+                    { wrong: "ажиллах / баталга", right: "ажиллах / баталгаа", note: "Үндэс, дагавар болон урт эгшгийг зөв бичнэ." }
+                ],
+                miniCheck: {
+                    question: "Шалгуур мини-сорил: Аль хувилбар 2018 оны журамласан дүрэмд нийцэж байна вэ?",
+                    options: ["баталга", "баталгаа", "баталгааа"],
+                    correctIndex: 1,
+                    explanation: "«Баталгаа» нэр үгийн төгсгөлд урт 'аа' эгшиг бичигдэнэ."
+                }
+            },
+            {
+                id: 1,
+                badge: "Шалгуур хичээл #2",
+                title: "Гийгүүлэгчийн үүрэг ба зөөлний тэмдэг (ь)",
+                subtitle: "econtent утга ялгах загвар + урхи үгсийн шинжилгээ",
+                points: [
+                    "Зөөлний тэмдэг (ь) нь гийгүүлэгчийг зөөлрүүлэх ба ялгах үүрэгтэй.",
+                    "«гавьяа, харьяа, сүрьеэ, товьёг» зэрэг үгэнд 'я, ё'-ын өмнө 'ь' ордог бол «биелгээ, барилга» зэрэг үгийн бүтцийг анхаарна.",
+                    "Утга ялгах үгс: билиг (оюун ухаан), бэлгэ (бэлгэдэл), бэлэг (хүндэтгэлийн зүйл); гариг; авлига / авлага."
+                ],
+                examples: [
+                    { wrong: "гавяа", right: "гавьяа", note: "'я' үсгийн өмнө ялгах үүрэгтэй 'ь' бичигдэнэ." },
+                    { wrong: "бэлэг тэмдэг (бэлгэдэл утгаар)", right: "бэлгэ тэмдэг", note: "Бэлгэдэл, ёс заншлын утгаар 'бэлгэ' гэж ялган бичнэ." }
+                ],
+                miniCheck: {
+                    question: "Шалгуур мини-сорил: Сайн үйлс, билэг оюуны утгаар аль нь зөв бэ?",
+                    options: ["бэлэг оюун", "билиг оюун", "бэлгэ оюун"],
+                    correctIndex: 1,
+                    explanation: "Оюун ухаан, цэцэн мэргэний утгыг «билиг» (билиг оюун) гэж бичнэ."
+                }
+            },
+            {
+                id: 2,
+                badge: "Шалгуур хичээл #3",
+                title: "Үгийн бүтэц, дагавар ба хувилал",
+                subtitle: "medle.mn бүтцийн шинжилгээ + нөхцөлийн зөв залгаас",
+                points: [
+                    "Дүрслэх ба авиа дуурайх язгуурт залгах -гана/-гөнө, -жигна/-чигна, -аахай, -хуун/-хуй дагаврын бичлэгийг зөв ялгана.",
+                    "Урагш шилжсэн 'и' эгшигтэй үгс болон -лиг дагаврын эгшиг зохицлыг шалгана.",
+                    "Нэр үгийн '-н' төгсгөл ба 'дахь / дэх' үгсийг тусад нь бичих дүрмийг баримтална."
+                ],
+                examples: [
+                    { wrong: "гуравдахь өдөр", right: "гурав дахь өдөр", note: "'дахь / дэх' үгийг тусад нь бичнэ." }
+                ],
+                miniCheck: {
+                    question: "Шалгуур мини-сорил: Аль бичлэг зөв бэ?",
+                    options: ["хоёрдахь удаа", "хоёр дахь удаа", "хоёрдах удаа"],
+                    correctIndex: 1,
+                    explanation: "Дэс утга заах «дахь / дэх» нь өмнөх үгнээсээ зай авч тусад нь бичигдэнэ."
+                }
+            },
+            {
+                id: 3,
+                badge: "Шалгуур хичээл #4",
+                title: "Гадаад үг, нэршил ба BolorDuran хяналт",
+                subtitle: "BolorDuran (spellcheck.mn) улаан/цэнхэр доогуур зураас + санал болгох логик",
+                points: [
+                    "Гадаад үгийн эцсийн давхар гийгүүлэгчийг (масс, босс, комисс, грамм, программ) журамласан толийн дагуу бичнэ.",
+                    "Гадаад нэр томьёоны төгсгөл болон хувиллын нөхцөл залгахад үүсэх өөрчлөлтийг анхаарна.",
+                    "BolorDuran хянагч шиг өгүүлбэр дотроос алдаатай үгийг илрүүлж, дүрмийн шалтгааныг оношлох дадал эзэмшинэ."
+                ],
+                examples: [
+                    { wrong: "програм", right: "программ", note: "2018 оны журамласан толиор давхар 'м'-тэй бичнэ." }
+                ],
+                miniCheck: {
+                    question: "Шалгуур мини-сорил: Аль гадаад үг зөв бичигдсэн бэ?",
+                    options: ["програм", "программ", "программм"],
+                    correctIndex: 1,
+                    explanation: "2018 оны журамласан толиор «программ» гэж төгсгөлийн давхар 'м'-тэй бичнэ."
+                }
+            }
+        ];
+
+        // =========================================================================
+        // 3. ЗЭРГЭЛДЭЭ ҮЕҮД ХЭЗЭЭ Ч ИЖИЛ БИШ 16 ДААЛГАВРЫН МЕХАНИКИЙН ЭРЭЛТ
+        // =========================================================================
+        const MECHANICS = [
+            { id: "choice_word", name: "Зөв бичлэгийн сонголт", icon: "🎯" },
+            { id: "scanner_error", name: "BolorDuran алдаа илрүүлэгч", icon: "🔎" },
+            { id: "affix_builder", name: "Дагавар / Бүтэц угсрагч", icon: "🧩" },
+            { id: "meaning_pair", name: "Утга-бичлэгийн холбоос", icon: "⚖️" },
+            { id: "rule_judge", name: "Дүрмийн шүүгч (Үнэн/Худал)", icon: "⚖️" },
+            { id: "type_word", name: "Шууд бичих сорил", icon: "⌨️" },
+            { id: "vowel_toggle", name: "Эгшиг / Тэмдэг сэргээгч", icon: "✨" },
+            { id: "inflection_check", name: "Хувилал ба залгаас шалгагч", icon: "🔗" },
+            { id: "loanword_check", name: "Гадаад үг / Нэршлийн шүүлт", icon: "🌐" },
+            { id: "multi_error", name: "Давхар алдааны засвар", icon: "🛠️" },
+            { id: "context_pick", name: "Өгүүлбэрийн нөхцөл сонголт", icon: "💬" },
+            { id: "pair_contrast", name: "Ялгаат хос үгийн дэнс", icon: "🔀" },
+            { id: "quick_filter", name: "Алдаатай үгийг шүүх", icon: "🧹" },
+            { id: "root_match", name: "Язгуур үндэс тааруулагч", icon: "🌱" },
+            { id: "rule_reason", name: "Дүрмийн шалтгаан оношлох", icon: "🧠" },
+            { id: "timed_master", name: "Хугацаатай мастер сорил", icon: "⏱️" }
+        ];
+
+        // =========================================================================
+        // 4. БҮРТГЭЛ БА ЯВЦ ХАДГАЛАЛТЫН СИСТЕМ (localStorage) — ЭРТ ЭХЛҮҮЛЭХ
+        // =========================================================================
+        const STORAGE_KEY_ACCOUNTS = "anguuch_accounts_v1";
+        const STORAGE_KEY_SESSION = "anguuch_active_session_v1";
+        const STORAGE_KEY_GUEST = "anguuch_guest_state_v1";
+
+        function createDefaultUserProgress(profile = {}) {
+            return {
+                username: profile.username || "guest",
+                fullName: profile.fullName || "Зочин суралцагч",
+                grade: profile.grade || "",
+                pin: profile.pin || "",
+                currentLevel: 1,
+                unlockedMaxLevel: 1,
+                totalStars: 0,
+                totalPoints: 0,
+                completedLevels: {},
+                mistakes: []
+            };
+        }
+
+        function loadAccountsMap() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveAccountsMap(map) {
+            try {
+                localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(map));
+            } catch (e) {
+                console.error("Storage save error:", e);
+            }
+        }
+
+        function loadInitialCurrentUser() {
+            const sessionUsername = localStorage.getItem(STORAGE_KEY_SESSION);
+            const accounts = loadAccountsMap();
+            if (sessionUsername && accounts[sessionUsername]) {
+                return { isGuest: false, data: accounts[sessionUsername] };
+            }
+            try {
+                const guestRaw = localStorage.getItem(STORAGE_KEY_GUEST);
+                if (guestRaw) {
+                    return { isGuest: true, data: JSON.parse(guestRaw) };
+                }
+            } catch (e) {}
+            return { isGuest: true, data: createDefaultUserProgress() };
+        }
+
+        let sessionState = loadInitialCurrentUser();
+        let currentUserState = sessionState.data;
+        let isGuestSession = sessionState.isGuest;
+
+        function persistCurrentUserProgress() {
+            if (isGuestSession) {
+                localStorage.setItem(STORAGE_KEY_GUEST, JSON.stringify(currentUserState));
+            } else {
+                const accounts = loadAccountsMap();
+                accounts[currentUserState.username] = currentUserState;
+                saveAccountsMap(accounts);
+            }
+            refreshHeaderAndHeroUI();
+        }
+
+        const WORD_BANK = [
+            { correct: "баталгаа", wrong: ["баталга", "баталгааа"], rule: "Нэр үгийн төгсгөлд урт 'аа' эгшиг бичигдэнэ.", domain: 0, sentence: "Энэхүү гэрээ нь талуудын эрх ашгийн бодит {word} болно." },
+            { correct: "гавьяа", wrong: ["гавяа", "гавья", "гавьяаа"], rule: "'я' үсгийн өмнө ялгах үүрэгтэй 'ь' орж «гавьяа» гэж бичигдэнэ.", domain: 1, sentence: "Түүний олон жилийн хөдөлмөр, {word} шагналыг өндрөөр үнэлэв." },
+            { correct: "харьяа", wrong: ["харяа", "харья", "харяаа"], rule: "'я' үсгийн өмнө 'ь' бичигдэх тохиолдол: «харьяа».", domain: 1, sentence: "Манай сургууль боловсролын байгууллагын {word} нэгж юм." },
+            { correct: "сүрьеэ", wrong: ["сүрээ", "сүрье", "сүрьееэ"], rule: "Өвчний нэр болох «сүрьеэ» үг нь зөөлний тэмдэг ба урт 'ээ' эгшигтэй.", domain: 1, sentence: "Урьдчилан сэргийлэх үзлэгээр {word} өвчнийг эрт илрүүлэх боломжтой." },
+            { correct: "товьёг", wrong: ["товёг", "товьёог", "товьёгг"], rule: "'ё' үсгийн өмнө ялгах зөөлний тэмдэгтэй «товьёг» гэж бичнэ.", domain: 1, sentence: "Номын эхэнд агуулга, нэр томьёоны {word} байрлажээ." },
+            { correct: "билиг", wrong: ["бэлэг (оюун)", "билигг", "бэлгэ (оюун)"], rule: "Оюун ухаан, цэцэн мэргэний утгыг «билиг» гэж бичнэ.", domain: 4, sentence: "Эрдэм номын {word} оюуныг хөгжүүлэх нь чухал." },
+            { correct: "бэлгэ", wrong: ["бэлэг (ёс)", "билиг (ёс)", "бэлгг"], rule: "Бэлгэдэл, ёс заншлын утгаар «бэлгэ» гэж бичнэ.", domain: 4, sentence: "Цагаан сарын {word} тэмдэг болгон амар мэнд эрэн золгодог." },
+            { correct: "бэлэг", wrong: ["бэлгэ (хүндэтгэл)", "билиг (хүндэтгэл)", "бэлэгг"], rule: "Хүндэтгэн барих зүйлийн утгаар «бэлэг» гэж бичнэ.", domain: 4, sentence: "Багшдаа барих хамгийн сайхан {word} бол хичээлийн амжилт юм." },
+            { correct: "гариг", wrong: ["гараг (эрхэс)", "гаригг", "гарагг"], rule: "Одон орны эрхсийн нэр болох «гариг»-ийг ялган хэрэглэнэ.", domain: 4, sentence: "Нарны аймгийн найм дахь {word} бол Далай ван юм." },
+            { correct: "авлига", wrong: ["авлага (хахууль)", "авлиг", "авлагаа"], rule: "Албан тушаалын буруу үйлдлийн нэршил болох «авлига»-г «авлага»-аас ялгана.", domain: 4, sentence: "Шударга ёсыг бэхжүүлэхийн тулд {word}-тай тэмцэх шаардлагатай." },
+            { correct: "авлага", wrong: ["авлига (өр)", "авлаг", "авлагаа"], rule: "Төлөгдөх ёстой мөнгө, эд зүйлийн утгыг «авлага» гэж бичнэ.", domain: 4, sentence: "Байгууллагын дансны {word}-ыг улирал бүр нягталж байна." },
+            { correct: "эрвээхэй", wrong: ["эрвээхий", "эрвээхэйи", "эрвээхэйй"], rule: "'-аахай' дагавартай үг: «эрвээхэй».", domain: 2, sentence: "Цэцгийн нугад өнгө өнгийн {word} нисэлдэж байв." },
+            { correct: "бүтээгдэхүүн", wrong: ["бүтээгдэхүн", "бүтээгдэхүүүн", "бүтээгдэхүүнн"], rule: "Үйлдвэрлэлийн үр дүнг илэрхийлэх «бүтээгдэхүүн» үгийн урт 'үү' эгшгийг зөв бичнэ.", domain: 2, sentence: "Дотоодын шинэ {word} хэрэглэгчдэд хүрч эхэллээ." },
+            { correct: "мэдрэхүй", wrong: ["мэдрэхүү", "мэдрэхүйи", "мэдрэхүи"], rule: "'-хуй' дагавартай хийсвэр нэр: «мэдрэхүй».", domain: 2, sentence: "Хүний хараа, сонсгол бол чухал {word}-ийн эрхтэн юм." },
+            { correct: "гурав дахь", wrong: ["гуравдахь", "гуравдах", "гурав дах"], rule: "Дэс утга илэрхийлэх «дахь / дэх» үгийг өмнөх тооноос салгаж бичнэ.", domain: 3, sentence: "Тэмцээний {word} өдөр шигшээ тоглолтууд болно." },
+            { correct: "масс", wrong: ["мас", "массс", "маасс"], rule: "Гадаад үгийн эцсийн давхар гийгүүлэгчийг хадгалж «масс» гэж бичнэ.", domain: 5, sentence: "Мэдээллийн хэрэгсэл олон нийтийн {word}-д хурдан түгдэг." },
+            { correct: "программ", wrong: ["програм", "программм", "програам"], rule: "2018 оны журамласан толиор «программ» гэж давхар 'м'-тэй бичнэ.", domain: 5, sentence: "Компьютерын шинэ {word} суулгасны дараа систем хурдсав." },
+            { correct: "графикийн", wrong: ["графикын", "графикиин", "графикгийн"], rule: "'график' үгэнд харьяалахын тийн ялгалын нөхцөл залгахад «графикийн» болно.", domain: 5, sentence: "Ажлын цагийн {word} дагуу бүгд цугларав." },
+            { correct: "харжигна", wrong: ["харшигна", "харжигн", "харжигнаа"], rule: "Авиа дуурайх үгийн бүтцийг зөв ялгаж «харжигна» гэж бичнэ.", domain: 2, sentence: "Хуурай навчис салхинд {word} дуугарав." },
+            { correct: "биелгээ", wrong: ["биелгэ", "биелгэээ", "биэлгээ"], rule: "Монгол биелгээний нэршлийг зөв эгшиг, урт эгшигтэй бичнэ.", domain: 1, sentence: "Уртын дуу ба {word} бол үндэсний соёлын өв юм." }
+        ];
+
+        let LEVELS = [];
+
+        function buildLevels() {
+            LEVELS = Array.from({ length: 100 }, (_, idx) => {
+                const levelNum = idx + 1;
+                const chapterIndex = Math.floor(idx / 10);
+                const chapter = CHAPTERS[chapterIndex];
+                const difficulty = Math.min(10, Math.max(1, Math.ceil(levelNum / 10)));
+
+                let mechIdx = (idx * 7 + (idx % 3)) % MECHANICS.length;
+                if (idx > 0 && LEVELS[idx - 1]) {
+                    const prevMechId = LEVELS[idx - 1].mechanic.id;
+                    if (MECHANICS[mechIdx].id === prevMechId) {
+                        mechIdx = (mechIdx + 1) % MECHANICS.length;
+                    }
+                }
+                const mechanic = MECHANICS[mechIdx];
+
+                const customTitles = {
+                    1: "Эгшгийн анхны алхам",
+                    20: "2-р бүлгийн шалгуур тулаан: Зөөлний тэмдгийн сорил",
+                    27: "Урагш шилжсэн «И» ба бүтцийн эрэл",
+                    40: "4-р бүлгийн шалгуур тулаан: Хувилал ба залгаас",
+                    41: "Билиг — Бэлгэ — Бэлэг ялгаа",
+                    42: "Гараг — Гариг утгын дэнс",
+                    43: "Авлига — Авлага нягтлах сорил",
+                    60: "6-р бүлгийн шалгуур тулаан: Гадаад үг ба нэршил",
+                    80: "8-р бүлгийн шалгуур тулаан: Бүтэц ба найруулга",
+                    100: "100-р ҮЕ: ЗӨВ БИЧИХ ДҮРМИЙН ИХ АВАРГА"
+                };
+
+                const wordItem = WORD_BANK[idx % WORD_BANK.length];
+                const title = customTitles[levelNum] || `${levelNum}-р үе: ${mechanic.name}`;
+
+                return {
+                    levelNumber: levelNum,
+                    chapterIndex,
+                    chapterTitle: chapter.title,
+                    difficulty,
+                    mechanic,
+                    title,
+                    ruleFocus: wordItem.rule,
+                    wordItem,
+                    timeLimit: levelNum >= 85 ? 35 : (levelNum >= 65 ? 45 : 0),
+                    isCheckpoint: [1, 20, 40, 60, 80, 100].includes(levelNum)
+                };
+            });
+        }
+
+        buildLevels();
+
+        // =========================================================================
+        // 5. ТӨЛӨВ, НАВИГАЦИ БА МОДАЛУУД
+        // =========================================================================
+        let activeChapterIndex = 0;
+        let activeLevelNumber = 1;
+        let activeLessonId = 0;
+        let pendingCheckpointLevel = null;
+        let currentCheckState = {
+            selectedOption: null,
+            textValue: "",
+            submitted: false,
+            isCorrect: false,
+            earnedPoints: 0,
+            correctTokenIndex: 2,
+            expectedBool: true
+        };
+        let countdownTimer = null;
+        let remainingSeconds = 0;
+        let authModalMode = "login";
+
+        function showToast(msg, type = "info") {
+            const box = document.getElementById("toast-box");
+            const el = document.createElement("div");
+            const palette = {
+                success: "bg-emerald-700 text-white border-emerald-500",
+                error: "bg-rose-700 text-white border-rose-500",
+                info: "bg-slate-900 text-white border-slate-700"
+            };
+            el.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold fade-in ${palette[type] || palette.info}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3200);
+        }
+
+        function navigateTo(viewName) {
+            clearInterval(countdownTimer);
+            ["map", "game", "lessons", "notebook"].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add("hidden");
+                const btn = document.getElementById(`nav-btn-${v}`);
+                if (btn) {
+                    btn.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-1.5 shrink-0";
+                }
+            });
+
+            document.getElementById(`view-${viewName}`).classList.remove("hidden");
+            const activeBtn = document.getElementById(`nav-btn-${viewName}`);
+            if (activeBtn) {
+                activeBtn.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition flex items-center gap-1.5 shrink-0";
+            }
+
+            if (viewName === "map") {
+                activeChapterIndex = Math.floor((currentUserState.currentLevel - 1) / 10);
+                renderChapterTabs();
+                renderChapterView(activeChapterIndex);
+            } else if (viewName === "lessons") {
+                renderLessonsView(activeLessonId);
+            } else if (viewName === "notebook") {
+                renderNotebookView();
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function refreshHeaderAndHeroUI() {
+            const u = currentUserState;
+            const completedCount = Object.keys(u.completedLevels || {}).length;
+            const pct = Math.max(1, Math.min(100, Math.round((completedCount / 100) * 100) || Math.round((u.currentLevel / 100) * 100)));
+
+            document.getElementById("global-progress-bar").style.width = `${pct}%`;
+            document.getElementById("global-progress-text").textContent = `Үе ${u.currentLevel} / 100 (${completedCount} давсан)`;
+            document.getElementById("nav-mistake-count").textContent = (u.mistakes || []).length;
+
+            const avatarLetter = (u.fullName || u.username || "З").trim().charAt(0).toUpperCase();
+            document.getElementById("user-avatar-letter").textContent = avatarLetter;
+            document.getElementById("user-display-name").textContent = isGuestSession ? "Зочин (Бүртгэлгүй)" : u.fullName;
+            document.getElementById("user-progress-mini").textContent = `${u.currentLevel}-р үе • ${u.totalStars} ★`;
+            document.getElementById("logout-btn").classList.toggle("hidden", isGuestSession);
+
+            document.getElementById("hero-user-name").textContent = isGuestSession ? "Зочин суралцагч" : `${u.fullName} (@${u.username})`;
+            document.getElementById("hero-user-class").textContent = isGuestSession ? "Бүртгүүлбэл явц хадгалагдана" : (u.grade || "Бүртгэлтэй суралцагч");
+            document.getElementById("hero-current-level").textContent = `${u.currentLevel}-р үе`;
+            document.getElementById("hero-total-stars").textContent = u.totalStars;
+            document.getElementById("hero-total-points").textContent = u.totalPoints;
+            document.getElementById("hero-completed-count").textContent = `${completedCount} / 100`;
+            document.getElementById("btn-continue-label").textContent = completedCount > 0 ? `${u.currentLevel}-р үеийг үргэлжлүүлэх` : `${u.currentLevel}-р үеийг эхлүүлэх`;
+        }
+
+        function continueCurrentLevel() {
+            const targetLevel = (currentUserState && currentUserState.currentLevel) ? currentUserState.currentLevel : 1;
+            startLevel(targetLevel);
+        }
+
+        function openAuthModal(mode = "login") {
+            setAuthModalMode(mode);
+            document.getElementById("auth-modal").classList.remove("hidden");
+        }
+
+        function closeAuthModal() {
+            document.getElementById("auth-modal").classList.add("hidden");
+        }
+
+        function setAuthModalMode(mode) {
+            authModalMode = mode;
+            const isReg = mode === "register";
+            document.getElementById("auth-mode-login").className = !isReg
+                ? "py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition"
+                : "py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition";
+            document.getElementById("auth-mode-register").className = isReg
+                ? "py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition"
+                : "py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition";
+
+            document.getElementById("auth-fullname-field").classList.toggle("hidden", !isReg);
+            document.getElementById("auth-grade-field").classList.toggle("hidden", !isReg);
+            document.getElementById("auth-submit-btn").textContent = isReg ? "Бүртгүүлэх ба Явц хадгалах" : "Нэвтрэх";
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const username = document.getElementById("auth-username").value.trim().toLowerCase();
+            const pin = document.getElementById("auth-pin").value.trim();
+            const fullName = document.getElementById("auth-fullname").value.trim();
+            const grade = document.getElementById("auth-grade").value.trim();
+
+            if (!username || pin.length < 3) {
+                showToast("Нэвтрэх нэр болон дор хаяж 3 тэмдэгттэй PIN/нууц үг оруулна уу.", "error");
+                return;
+            }
+
+            const accounts = loadAccountsMap();
+
+            if (authModalMode === "register") {
+                if (accounts[username]) {
+                    showToast("Энэ нэвтрэх нэр бүртгэлтэй байна. «Нэвтрэх» хэсгээр орно уу.", "error");
+                    return;
+                }
+                const migratedProgress = Object.assign(
+                    createDefaultUserProgress({
+                        username,
+                        fullName: fullName || username,
+                        grade,
+                        pin
+                    }),
+                    {
+                        currentLevel: currentUserState.currentLevel,
+                        unlockedMaxLevel: currentUserState.unlockedMaxLevel,
+                        totalStars: currentUserState.totalStars,
+                        totalPoints: currentUserState.totalPoints,
+                        completedLevels: currentUserState.completedLevels || {},
+                        mistakes: currentUserState.mistakes || []
+                    }
+                );
+                accounts[username] = migratedProgress;
+                saveAccountsMap(accounts);
+                localStorage.setItem(STORAGE_KEY_SESSION, username);
+                currentUserState = migratedProgress;
+                isGuestSession = false;
+                closeAuthModal();
+                refreshHeaderAndHeroUI();
+                renderChapterTabs();
+                renderChapterView(Math.floor((currentUserState.currentLevel - 1) / 10));
+                showToast(`Тавтай морил, ${currentUserState.fullName}! Таны явц хадгалагдлаа.`, "success");
+            } else {
+                const existing = accounts[username];
+                if (!existing) {
+                    showToast("Бүртгэл олдсонгүй. Эхлээд «Шинээр бүртгүүлэх» товчийг дарна уу.", "error");
+                    return;
+                }
+                if (existing.pin !== pin) {
+                    showToast("PIN код эсвэл нууц үг буруу байна.", "error");
+                    return;
+                }
+                localStorage.setItem(STORAGE_KEY_SESSION, username);
+                currentUserState = existing;
+                isGuestSession = false;
+                closeAuthModal();
+                refreshHeaderAndHeroUI();
+                activeChapterIndex = Math.floor((currentUserState.currentLevel - 1) / 10);
+                renderChapterTabs();
+                renderChapterView(activeChapterIndex);
+                showToast(`${existing.fullName} буцаж орлоо! Одоогийн үе: ${existing.currentLevel}-р үе.`, "success");
+            }
+        }
+
+        function loginDemoAccount() {
+            const accounts = loadAccountsMap();
+            const demoKey = "anguuch_demo_27";
+            if (!accounts[demoKey]) {
+                const demo = createDefaultUserProgress({
+                    username: demoKey,
+                    fullName: "А.Сувд-Эрдэнэ",
+                    grade: "9В анги",
+                    pin: "1234"
+                });
+                demo.currentLevel = 27;
+                demo.unlockedMaxLevel = 27;
+                demo.totalStars = 64;
+                demo.totalPoints = 2600;
+                for (let l = 1; l <= 26; l++) {
+                    const st = l % 3 === 0 ? 3 : 2;
+                    demo.completedLevels[l] = { stars: st, score: st * 100, completedAt: "Өмнөх сесс" };
+                }
+                demo.mistakes = [
+                    {
+                        id: "m-demo-1",
+                        levelNum: 12,
+                        levelTitle: "12-р үе: Зөөлний тэмдгийн сорил",
+                        word: "гавьяа",
+                        wrongAttempt: "гавяа",
+                        correctForm: "гавьяа",
+                        rule: "'я' үсгийн өмнө ялгах үүрэгтэй 'ь' орж «гавьяа» гэж бичигдэнэ.",
+                        savedAt: "Өмнөх сесс"
+                    }
+                ];
+                accounts[demoKey] = demo;
+                saveAccountsMap(accounts);
+            }
+            localStorage.setItem(STORAGE_KEY_SESSION, demoKey);
+            currentUserState = accounts[demoKey];
+            isGuestSession = false;
+            closeAuthModal();
+            refreshHeaderAndHeroUI();
+            activeChapterIndex = Math.floor((currentUserState.currentLevel - 1) / 10);
+            renderChapterTabs();
+            renderChapterView(activeChapterIndex);
+            showToast("Демо бүртгэлээр нэвтэрлээ (27-р үеийн явц сэргээгдлээ).", "success");
+        }
+
+        function logoutCurrentUser() {
+            localStorage.removeItem(STORAGE_KEY_SESSION);
+            isGuestSession = true;
+            currentUserState = createDefaultUserProgress();
+            refreshHeaderAndHeroUI();
+            renderChapterTabs();
+            renderChapterView(0);
+            showToast("Бүртгэлээс гарлаа.", "info");
+        }
+
+        function renderChapterTabs() {
+            const container = document.getElementById("chapter-tabs");
+            container.innerHTML = CHAPTERS.map(ch => {
+                const startL = ch.index * 10 + 1;
+                const endL = startL + 9;
+                let doneInCh = 0;
+                for (let n = startL; n <= endL; n++) {
+                    if (currentUserState.completedLevels && currentUserState.completedLevels[n]) doneInCh++;
+                }
+                const isActive = ch.index === activeChapterIndex;
+                return `
+                    <button type="button" onclick="selectChapter(${ch.index})" class="p-2.5 rounded-xl border text-left transition ${
+                        isActive
+                            ? "bg-indigo-600 text-white border-indigo-600 shadow-md"
+                            : "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200"
+                    }">
+                        <div class="text-[10px] font-mono font-bold ${isActive ? "text-indigo-200" : "text-slate-400"}">${ch.range}</div>
+                        <div class="text-xs font-extrabold truncate mt-0.5">${ch.index + 1}-р бүлэг</div>
+                        <div class="text-[10px] font-mono mt-1 ${isActive ? "text-amber-300" : "text-emerald-700"}">${doneInCh}/10 давсан</div>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectChapter(idx) {
+            activeChapterIndex = idx;
+            renderChapterTabs();
+            renderChapterView(idx);
+        }
+
+        function renderChapterView(idx) {
+            const ch = CHAPTERS[idx];
+            document.getElementById("chapter-badge").textContent = `${idx + 1}-Р БҮЛЭГ • ${ch.range}`;
+            document.getElementById("chapter-title").textContent = ch.title;
+            document.getElementById("chapter-desc").textContent = ch.desc;
+
+            const startL = idx * 10 + 1;
+            const grid = document.getElementById("chapter-levels-grid");
+            let cardsHtml = "";
+
+            for (let offset = 0; offset < 10; offset++) {
+                const lvl = LEVELS[startL - 1 + offset];
+                const isUnlocked = lvl.levelNumber <= currentUserState.unlockedMaxLevel;
+                const comp = currentUserState.completedLevels && currentUserState.completedLevels[lvl.levelNumber];
+                const isCurrent = lvl.levelNumber === currentUserState.currentLevel;
+                const starsDisplay = comp ? "★".repeat(comp.stars) + "☆".repeat(3 - comp.stars) : "☆☆☆";
+
+                cardsHtml += `
+                    <div onclick="${isUnlocked ? `startLevel(${lvl.levelNumber})` : `showToast('${lvl.levelNumber}-р үе хараахан нээгдээгүй байна.', 'error')`}"
+                         class="rounded-2xl border p-4 flex flex-col justify-between transition ${
+                             !isUnlocked
+                                 ? "bg-slate-100/80 border-slate-200 opacity-65 cursor-not-allowed"
+                                 : isCurrent
+                                     ? "bg-indigo-50/70 border-indigo-400 shadow-md cursor-pointer hover:-translate-y-0.5"
+                                     : comp
+                                         ? "bg-white border-emerald-200 hover:border-emerald-400 shadow-sm cursor-pointer hover:-translate-y-0.5"
+                                         : "bg-white border-slate-200 hover:border-indigo-300 shadow-sm cursor-pointer hover:-translate-y-0.5"
+                         }">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-mono font-extrabold px-2 py-0.5 rounded-md ${
+                                    comp ? "bg-emerald-100 text-emerald-800" : isCurrent ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700"
+                                }">${lvl.levelNumber}-р үе</span>
+                                <span class="text-xs">${!isUnlocked ? "🔒" : comp ? "✅" : isCurrent ? "📍" : "🔓"}</span>
+                            </div>
+                            <h3 class="text-sm font-extrabold text-slate-900 line-clamp-2 leading-snug">${lvl.title}</h3>
+                            <div class="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">
+                                <span>${lvl.mechanic.icon}</span>
+                                <span class="truncate">${lvl.mechanic.name}</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span class="text-amber-500 font-bold tracking-tight">${starsDisplay}</span>
+                            <span class="font-mono text-[11px] text-slate-400">Хүндрэл ${lvl.difficulty}/10</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            grid.innerHTML = cardsHtml;
+        }
+
+        function startLevel(levelNum) {
+            const lvl = LEVELS[levelNum - 1];
+            if (!lvl) return;
+
+            if (lvl.isCheckpoint && !sessionStorage.getItem(`ckpt_seen_${levelNum}`)) {
+                pendingCheckpointLevel = levelNum;
+                showCheckpointModal(lvl);
+                return;
+            }
+
+            launchLevelStage(levelNum);
+        }
+
+        function showCheckpointModal(lvl) {
+            const lesson = RULE_LESSONS[lvl.chapterIndex === 0 ? 0 : (lvl.chapterIndex <= 2 ? 1 : (lvl.chapterIndex <= 4 ? 2 : 3))];
+            document.getElementById("checkpoint-modal-title").textContent = `${lvl.levelNumber}-р үеийн өмнөх шалгуур: ${lesson.title}`;
+            document.getElementById("checkpoint-modal-desc").textContent = lesson.subtitle;
+            document.getElementById("checkpoint-key-points").innerHTML = lesson.points.map(p => `<div class="flex items-start gap-2"><span>•</span><span>${p}</span></div>`).join("");
+            document.getElementById("checkpoint-modal").classList.remove("hidden");
+        }
+
+        function openFullLessonFromCheckpoint() {
+            const lvl = LEVELS[(pendingCheckpointLevel || 1) - 1];
+            document.getElementById("checkpoint-modal").classList.add("hidden");
+            if (pendingCheckpointLevel) sessionStorage.setItem(`ckpt_seen_${pendingCheckpointLevel}`, "1");
+            activeLessonId = lvl ? lvl.chapterIndex % 4 : 0;
+            navigateTo("lessons");
+        }
+
+        function dismissCheckpointAndPlay() {
+            const target = pendingCheckpointLevel || currentUserState.currentLevel;
+            sessionStorage.setItem(`ckpt_seen_${target}`, "1");
+            document.getElementById("checkpoint-modal").classList.add("hidden");
+            launchLevelStage(target);
+        }
+
+        function launchLevelStage(levelNum) {
+            const lvl = LEVELS[levelNum - 1];
+            activeLevelNumber = levelNum;
+            currentUserState.currentLevel = Math.max(currentUserState.currentLevel, levelNum);
+            persistCurrentUserProgress();
+
+            currentCheckState = {
+                selectedOption: null,
+                textValue: "",
+                submitted: false,
+                isCorrect: false,
+                earnedPoints: 0,
+                correctTokenIndex: 2,
+                expectedBool: true
+            };
+
+            navigateTo("game");
+
+            document.getElementById("game-level-pill").textContent = `${lvl.levelNumber}-Р ҮЕ`;
+            document.getElementById("game-mechanic-pill").textContent = `${lvl.mechanic.icon} ${lvl.mechanic.name}`;
+            document.getElementById("game-difficulty-pill").textContent = `Хүндрэл ${lvl.difficulty}/10`;
+            document.getElementById("game-level-title").textContent = lvl.title;
+            document.getElementById("game-rule-focus").textContent = lvl.ruleFocus;
+            document.getElementById("game-step-indicator").textContent = `Даалгавар 1 / 1 • ${100 + lvl.levelNumber * 10} оноо`;
+
+            document.getElementById("game-feedback-panel").classList.add("hidden");
+            document.getElementById("game-level-complete-card").classList.add("hidden");
+            document.getElementById("game-stage-card").classList.remove("hidden");
+            document.getElementById("btn-check-answer").classList.remove("hidden");
+            document.getElementById("btn-next-step").classList.add("hidden");
+
+            renderMechanicUI(lvl);
+            setupLevelTimer(lvl);
+        }
+
+        function setupLevelTimer(lvl) {
+            clearInterval(countdownTimer);
+            const timerBox = document.getElementById("game-timer-box");
+            if (lvl.timeLimit > 0) {
+                remainingSeconds = lvl.timeLimit;
+                timerBox.classList.remove("hidden");
+                timerBox.classList.add("flex");
+                document.getElementById("game-timer-val").textContent = `${remainingSeconds}с`;
+                countdownTimer = setInterval(() => {
+                    remainingSeconds--;
+                    document.getElementById("game-timer-val").textContent = `${remainingSeconds}с`;
+                    if (remainingSeconds <= 0) {
+                        clearInterval(countdownTimer);
+                        if (!currentCheckState.submitted) {
+                            showToast("Хугацаа дууслаа! Хариултыг дүгнэж байна.", "error");
+                            checkCurrentLevelAnswer();
+                        }
+                    }
+                }, 1000);
+            } else {
+                timerBox.classList.add("hidden");
+                timerBox.classList.remove("flex");
+            }
+        }
+
+        function renderMechanicUI(lvl) {
+            const body = document.getElementById("game-interactive-body");
+            const promptText = document.getElementById("game-prompt-text");
+            const contextNote = document.getElementById("game-context-note");
+            const mId = lvl.mechanic.id;
+            const w = lvl.wordItem;
+
+            if (mId === "scanner_error" || mId === "multi_error") {
+                promptText.textContent = "BolorDuran сканнер: Өгүүлбэр дотроос алдаатай эсвэл нягтлах шаардлагатай үг дээр товшино уу.";
+                contextNote.textContent = "Алдаатай үгийг илрүүлж, зөв хэлбэрийг шалгаарай.";
+
+                const sampleWrong = w.wrong[0] || w.correct;
+                const tokens = ["Өнөөдөр", "сурагчид", sampleWrong, "дүрмийг", "дахин", "давтав."];
+                currentCheckState.correctTokenIndex = 2;
+
+                body.innerHTML = `
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-lg leading-loose flex flex-wrap gap-2">
+                        ${tokens.map((tok, i) => `
+                            <button type="button" onclick="pickScannerToken(${i})" id="scanner-tok-${i}"
+                                class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:border-indigo-500 font-semibold transition">
+                                ${tok}
+                            </button>
+                        `).join("")}
+                    </div>
+                `;
+            } else if (mId === "type_word" || mId === "vowel_toggle") {
+                promptText.textContent = `Зөв бичигдсэн үгийг яг таг бичнэ үү (Дүрэм: ${w.rule})`;
+                contextNote.textContent = w.sentence.replace("{word}", "_____");
+                body.innerHTML = `
+                    <div class="max-w-md">
+                        <input id="direct-word-input" type="text" oninput="currentCheckState.textValue = this.value"
+                               placeholder="Зөв хэлбэрийг энд бичнэ үү..."
+                               class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-indigo-600 outline-none text-base font-bold">
+                    </div>
+                `;
+            } else if (mId === "rule_judge") {
+                const claim = lvl.levelNumber % 2 === 0
+                    ? `«${w.correct}» гэж бичих нь 2018 оны журамласан дүрэмд нийцнэ.`
+                    : `«${w.wrong[0] || w.correct}» гэж бичих нь зөв журамласан хэлбэр мөн.`;
+                const expectedTrue = lvl.levelNumber % 2 === 0;
+                currentCheckState.expectedBool = expectedTrue;
+                promptText.textContent = claim;
+                contextNote.textContent = "Дүрмийн мэдэгдэл ҮНЭН үү, ХУДАЛ уу гэдгийг тодорхойлно уу.";
+                body.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+                        <button type="button" id="opt-bool-true" onclick="selectChoice('true', this)" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 font-extrabold text-sm text-left transition">
+                            ✓ ҮНЭН (Зөв дүрэм)
+                        </button>
+                        <button type="button" id="opt-bool-false" onclick="selectChoice('false', this)" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 font-extrabold text-sm text-left transition">
+                            ✕ ХУДАЛ (Алдаатай дүрэм)
+                        </button>
+                    </div>
+                `;
+            } else {
+                promptText.textContent = w.sentence.replace("{word}", "【 ? 】");
+                contextNote.textContent = `${lvl.mechanic.name}: Хоосон оронд тохирох зөв бичигдсэн хувилбарыг сонгоно уу.`;
+
+                const rawOpts = [w.correct, ...(w.wrong || []).slice(0, 2 + Math.min(2, Math.floor(lvl.difficulty / 3)))];
+                const uniqueOpts = [...new Set(rawOpts)];
+                uniqueOpts.sort((a, b) => (a.length * 7 + lvl.levelNumber) % 5 - (b.length * 3 + lvl.levelNumber) % 5);
+
+                body.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${uniqueOpts.map((opt, idx) => `
+                            <button type="button" id="choice-btn-${idx}" onclick="selectChoice('${opt.replace(/'/g, "\\'")}', this)"
+                                class="p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 bg-slate-50/50 hover:bg-indigo-50/40 text-left font-bold text-slate-900 transition flex items-center justify-between">
+                                <span class="text-sm sm:text-base">${opt}</span>
+                                <span class="text-xs font-mono text-slate-400">${String.fromCharCode(65 + idx)}</span>
+                            </button>
+                        `).join("")}
+                    </div>
+                `;
+            }
+        }
+
+        function pickScannerToken(idx) {
+            if (currentCheckState.submitted) return;
+            currentCheckState.selectedOption = idx;
+            document.querySelectorAll("[id^='scanner-tok-']").forEach(btn => {
+                btn.className = "px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-semibold transition";
+            });
+            const el = document.getElementById(`scanner-tok-${idx}`);
+            if (el) el.className = "px-3 py-1.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold transition";
+        }
+
+        function selectChoice(val, btnEl) {
+            if (currentCheckState.submitted) return;
+            currentCheckState.selectedOption = val;
+            document.querySelectorAll("#game-interactive-body button").forEach(b => {
+                b.classList.remove("border-indigo-600", "bg-indigo-50", "ring-2", "ring-indigo-200");
+                b.classList.add("border-slate-200");
+            });
+            btnEl.classList.remove("border-slate-200");
+            btnEl.classList.add("border-indigo-600", "bg-indigo-50", "ring-2", "ring-indigo-200");
+        }
+
+        function checkCurrentLevelAnswer() {
+            if (currentCheckState.submitted) return;
+            clearInterval(countdownTimer);
+
+            const lvl = LEVELS[activeLevelNumber - 1];
+            const w = lvl.wordItem;
+            const mId = lvl.mechanic.id;
+
+            let userAttemptLabel = "";
+            let isCorrect = false;
+
+            if (mId === "scanner_error" || mId === "multi_error") {
+                if (currentCheckState.selectedOption === null) {
+                    showToast("Эхлээд өгүүлбэрээс алдаатай үг дээр товшино уу.", "error");
+                    return;
+                }
+                userAttemptLabel = w.wrong[0] || "сонгосон үг";
+                isCorrect = currentCheckState.selectedOption === currentCheckState.correctTokenIndex;
+            } else if (mId === "type_word" || mId === "vowel_toggle") {
+                const typed = (currentCheckState.textValue || "").trim();
+                if (!typed) {
+                    showToast("Зөв бичигдсэн үгийг оруулна уу.", "error");
+                    return;
+                }
+                userAttemptLabel = typed;
+                isCorrect = typed.toLowerCase() === w.correct.toLowerCase();
+            } else if (mId === "rule_judge") {
+                if (!currentCheckState.selectedOption) {
+                    showToast("ҮНЭН эсвэл ХУДАЛ сонголтыг дарна уу.", "error");
+                    return;
+                }
+                const pickedBool = currentCheckState.selectedOption === "true";
+                userAttemptLabel = pickedBool ? "ҮНЭН" : "ХУДАЛ";
+                isCorrect = pickedBool === currentCheckState.expectedBool;
+            } else {
+                if (!currentCheckState.selectedOption) {
+                    showToast("Хариултын хувилбараас нэгийг сонгоно уу.", "error");
+                    return;
+                }
+                userAttemptLabel = currentCheckState.selectedOption;
+                isCorrect = currentCheckState.selectedOption === w.correct;
+            }
+
+            currentCheckState.submitted = true;
+            currentCheckState.isCorrect = isCorrect;
+
+            const basePts = 100 + lvl.levelNumber * 10;
+            const earned = isCorrect ? basePts : 0;
+            currentCheckState.earnedPoints = earned;
+
+            const feedbackPanel = document.getElementById("game-feedback-panel");
+            const suggBox = document.getElementById("feedback-suggestion-box");
+            feedbackPanel.classList.remove("hidden");
+
+            if (isCorrect) {
+                feedbackPanel.className = "rounded-2xl border-2 border-emerald-300 bg-emerald-50/80 text-emerald-950 p-5 sm:p-6 space-y-2.5 fade-in";
+                document.getElementById("feedback-icon").textContent = "✅";
+                document.getElementById("feedback-title").textContent = "Зөв хариуллаа!";
+                document.getElementById("feedback-subtitle").textContent = `+${earned} оноо • Дүрмийн баталгаажилт`;
+                document.getElementById("feedback-badge").className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-200 text-emerald-900";
+                document.getElementById("feedback-badge").textContent = "БАТАЛГААЖСАН";
+                document.getElementById("feedback-explanation").textContent = w.rule;
+                suggBox.classList.add("hidden");
+            } else {
+                feedbackPanel.className = "rounded-2xl border-2 border-rose-300 bg-rose-50/80 text-rose-950 p-5 sm:p-6 space-y-2.5 fade-in";
+                document.getElementById("feedback-icon").textContent = "⚠️";
+                document.getElementById("feedback-title").textContent = "Дүрмийн зөрүү илэрлээ (Алдааны дэвтэрт бүртгэгдлээ)";
+                document.getElementById("feedback-subtitle").textContent = `Таны хариулт: ${userAttemptLabel}`;
+                document.getElementById("feedback-badge").className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-200 text-rose-900";
+                document.getElementById("feedback-badge").textContent = "ЗАСАХ ШААРДЛАГАТАЙ";
+                document.getElementById("feedback-explanation").textContent = w.rule;
+                suggBox.classList.remove("hidden");
+                document.getElementById("feedback-suggestion-text").textContent = w.correct;
+
+                currentUserState.mistakes = currentUserState.mistakes || [];
+                currentUserState.mistakes.unshift({
+                    id: "err-" + Date.now(),
+                    levelNum: lvl.levelNumber,
+                    levelTitle: lvl.title,
+                    word: w.correct,
+                    wrongAttempt: userAttemptLabel,
+                    correctForm: w.correct,
+                    rule: w.rule,
+                    savedAt: new Date().toLocaleTimeString("mn-MN", { hour: "2-digit", minute: "2-digit" })
+                });
+            }
+
+            const starsEarned = isCorrect ? (remainingSeconds > 10 || lvl.timeLimit === 0 ? 3 : 2) : 1;
+            const prevComp = currentUserState.completedLevels[lvl.levelNumber];
+            const prevStars = prevComp ? prevComp.stars : 0;
+            const bestStars = Math.max(prevStars, starsEarned);
+
+            if (isCorrect || !prevComp) {
+                currentUserState.completedLevels[lvl.levelNumber] = {
+                    stars: bestStars,
+                    score: Math.max(prevComp ? prevComp.score : 0, earned),
+                    completedAt: new Date().toISOString().slice(0, 10)
+                };
+            }
+
+            currentUserState.totalPoints += earned;
+            currentUserState.totalStars += Math.max(0, bestStars - prevStars);
+
+            if (isCorrect && lvl.levelNumber < 100) {
+                currentUserState.unlockedMaxLevel = Math.max(currentUserState.unlockedMaxLevel, lvl.levelNumber + 1);
+                currentUserState.currentLevel = Math.max(currentUserState.currentLevel, lvl.levelNumber + 1);
+            }
+
+            persistCurrentUserProgress();
+
+            document.getElementById("btn-check-answer").classList.add("hidden");
+            document.getElementById("btn-next-step").classList.remove("hidden");
+            document.getElementById("btn-next-step").textContent = "Үеийн дүгнэлт харах →";
+        }
+
+        function advanceGameStep() {
+            const lvl = LEVELS[activeLevelNumber - 1];
+            const comp = currentUserState.completedLevels[lvl.levelNumber];
+            const stars = comp ? comp.stars : 1;
+
+            document.getElementById("game-level-complete-card").classList.remove("hidden");
+            document.getElementById("complete-heading").textContent = currentCheckState.isCorrect
+                ? `${lvl.levelNumber}-р үе амжилттай өндөрлөлөө!`
+                : `${lvl.levelNumber}-р үеийн шинжилгээ дууслаа`;
+            document.getElementById("complete-subtext").textContent = currentCheckState.isCorrect
+                ? `Дараагийн үе нээгдлээ. Таны одоогийн түвшин: ${currentUserState.currentLevel}-р үе.`
+                : `Алдааны дэвтэрт хадгалагдлаа. Дүрмээ бататгаад дахин оролдох эсвэл үргэлжлүүлээрэй.`;
+            document.getElementById("complete-stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+            document.getElementById("complete-score-line").textContent = `+${currentCheckState.earnedPoints} оноо • Нийт ${currentUserState.totalPoints}`;
+
+            const nextBtn = document.getElementById("btn-go-next-level");
+            if (lvl.levelNumber >= 100) {
+                nextBtn.textContent = "🏆 100-р үеийн аварга боллоо!";
+            } else {
+                nextBtn.textContent = `${lvl.levelNumber + 1}-р үе рүү шилжих →`;
+            }
+        }
+
+        function goToNextLevel() {
+            if (activeLevelNumber < 100) {
+                startLevel(activeLevelNumber + 1);
+            } else {
+                navigateTo("map");
+            }
+        }
+
+        function openRuleLessonForChapter(chIdx) {
+            activeLessonId = RULE_LESSONS[chIdx % RULE_LESSONS.length].id;
+            navigateTo("lessons");
+        }
+
+        function openRuleLessonForLevel(lvlNum) {
+            const lvl = LEVELS[lvlNum - 1];
+            activeLessonId = RULE_LESSONS[lvl.chapterIndex % RULE_LESSONS.length].id;
+            navigateTo("lessons");
+        }
+
+        function renderLessonsView(lessonId) {
+            activeLessonId = lessonId;
+            const tabs = document.getElementById("lesson-tabs");
+            tabs.innerHTML = RULE_LESSONS.map(l => {
+                const active = l.id === lessonId;
+                return `
+                    <button type="button" onclick="renderLessonsView(${l.id})" class="p-4 rounded-2xl border text-left transition ${
+                        active ? "bg-indigo-600 text-white border-indigo-600 shadow-md" : "bg-slate-50 hover:bg-slate-100 text-slate-900 border-slate-200"
+                    }">
+                        <div class="text-[11px] font-mono font-bold ${active ? "text-indigo-200" : "text-indigo-600"}">${l.badge}</div>
+                        <div class="text-sm font-extrabold mt-1 line-clamp-2">${l.title}</div>
+                    </button>
+                `;
+            }).join("");
+
+            const lesson = RULE_LESSONS[lessonId];
+            const cont = document.getElementById("active-lesson-container");
+            cont.innerHTML = `
+                <div class="border-b border-slate-100 pb-4">
+                    <span class="text-xs font-mono font-bold text-indigo-600">${lesson.badge}</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">${lesson.title}</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${lesson.subtitle}</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="space-y-3">
+                        <h3 class="text-sm font-extrabold text-slate-800 uppercase tracking-wider">Үндсэн дүрмийн заалтууд</h3>
+                        ${lesson.points.map(pt => `
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                • ${pt}
+                            </div>
+                        `).join("")}
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="text-sm font-extrabold text-slate-800 uppercase tracking-wider">Жишиг &amp; Тулгалт</h3>
+                        ${lesson.examples.map(ex => `
+                            <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200/80 text-xs sm:text-sm space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="line-through text-rose-600 font-semibold">${ex.wrong}</span>
+                                    <span>→</span>
+                                    <span class="text-emerald-700 font-extrabold">${ex.right}</span>
+                                </div>
+                                <p class="text-xs text-slate-600">${ex.note}</p>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+                    <div class="text-sm font-extrabold text-amber-950">${lesson.miniCheck.question}</div>
+                    <div class="flex flex-wrap gap-2.5">
+                        ${lesson.miniCheck.options.map((opt, idx) => `
+                            <button type="button" onclick="checkLessonMini(${lesson.id}, ${idx}, this)" class="px-4 py-2.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 font-bold text-xs sm:text-sm text-slate-900 transition">
+                                ${opt}
+                            </button>
+                        `).join("")}
+                    </div>
+                    <div id="lesson-mini-feedback" class="hidden text-xs sm:text-sm font-semibold pt-1"></div>
+                </div>
+            `;
+        }
+
+        function checkLessonMini(lessonId, idx, btnEl) {
+            const lesson = RULE_LESSONS[lessonId];
+            const fb = document.getElementById("lesson-mini-feedback");
+            fb.classList.remove("hidden");
+            if (idx === lesson.miniCheck.correctIndex) {
+                fb.className = "text-xs sm:text-sm font-bold text-emerald-800 pt-1";
+                fb.textContent = `✓ Зөв! ${lesson.miniCheck.explanation}`;
+                btnEl.classList.add("bg-emerald-100", "border-emerald-500");
+            } else {
+                fb.className = "text-xs sm:text-sm font-bold text-rose-700 pt-1";
+                fb.textContent = `✕ Дахин нягтална уу. ${lesson.miniCheck.explanation}`;
+                btnEl.classList.add("bg-rose-100", "border-rose-500");
+            }
+        }
+
+        function renderNotebookView() {
+            const list = document.getElementById("notebook-items-list");
+            const mistakes = currentUserState.mistakes || [];
+            if (mistakes.length === 0) {
+                list.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+                        Одоогоор алдааны дэвтэрт бичигдсэн зүйл алга байна. Маш сайн!
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = mistakes.map(m => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-mono font-bold px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">${m.levelNum}-р үе</span>
+                        <span class="text-slate-400 font-mono">${m.savedAt}</span>
+                    </div>
+                    <div class="text-sm font-extrabold text-slate-900">${m.levelTitle}</div>
+                    <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm pt-1">
+                        <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 line-through font-semibold">${m.wrongAttempt}</span>
+                        <span>→</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-extrabold">${m.correctForm}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed pt-1">${m.rule}</p>
+                </div>
+            `).join("");
+        }
+
+        function clearMistakesList() {
+            currentUserState.mistakes = [];
+            persistCurrentUserProgress();
+            renderNotebookView();
+            showToast("Алдааны дэвтэр цэвэрлэгдлээ.", "info");
+        }
+
+        function openCheatSheetModal() {
+            document.getElementById("cheatsheet-modal").classList.remove("hidden");
+        }
+
+        function closeCheatSheetModal() {
+            document.getElementById("cheatsheet-modal").classList.add("hidden");
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            if (!LEVELS || LEVELS.length !== 100) {
+                buildLevels();
+            }
+            if (!currentUserState) {
+                sessionState = loadInitialCurrentUser();
+                currentUserState = sessionState.data;
+                isGuestSession = sessionState.isGuest;
+            }
+            refreshHeaderAndHeroUI();
+            activeChapterIndex = Math.floor((currentUserState.currentLevel - 1) / 10);
+            renderChapterTabs();
+            renderChapterView(activeChapterIndex);
+        });
+    </script>
+</body>
+</html>
